@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#17181b">
+  <title>AdPilot Studio</title>
+  <link rel="icon" href="/brand.svg" type="image/svg+xml">
+  <script src="/theme.js"></script>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/studio.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <button id="home" class="wordmark" title="Open projects"><img src="/brand.svg" alt="">AdPilot</button>
+    <span class="divider"></span>
+    <button id="open-projects">Projects</button><i data-icon="chevron"></i>
+    <button id="project-name" title="Edit campaign brief"></button>
+    <span id="save-status"><i data-icon="cloud"></i><span id="save-text">Local draft</span></span>
+    <div class="history-tools"><button type="button" class="icon" id="undo" aria-label="Undo" title="Undo"><i data-icon="undo"></i></button><button type="button" class="icon" id="redo" aria-label="Redo" title="Redo"><i data-icon="redo"></i></button></div>
+    <div class="theme-switch" role="group" aria-label="Appearance"></div>
+    <button type="button" class="secondary" id="open-feedback" aria-label="Feedback" title="Feedback"><i data-icon="chat"></i><span>Feedback</span></button>
+    <button type="button" class="primary" id="open-export" aria-label="Export video" title="Export video"><i data-icon="upload"></i><span>Export video</span></button>
+  </header>
+  <main class="workspace">
+    <nav class="rail" aria-label="Campaign tools">
+      <button type="button" class="tool" id="quick-campaign" aria-label="New" title="New"><i data-icon="plus"></i><span>New</span></button>
+      <button type="button" class="tool" id="scenes-tab" aria-label="Scenes" title="Scenes"><i data-icon="layers"></i><span>Scenes</span></button>
+      <button type="button" class="tool" id="assets-tab" aria-label="Assets" title="Assets"><i data-icon="image"></i><span>Assets</span></button>
+      <button type="button" class="tool" id="audio-tab" aria-label="Audio" title="Audio"><i data-icon="music"></i><span>Audio</span></button>
+      <hr>
+      <button type="button" class="tool" id="open-direction" aria-label="Direction" title="Direction"><i data-icon="sparkles"></i><span>Direction</span></button>
+      <button type="button" class="tool" id="open-references" aria-label="Inspire" title="Inspire"><i data-icon="compass"></i><span>Inspire</span></button>
+      <button type="button" class="tool" id="open-poster" aria-label="Poster" title="Poster"><i data-icon="poster"></i><span>Poster</span></button>
+      <button type="button" class="tool" id="help" aria-label="Help" title="Help"><i data-icon="help"></i><span>Help</span></button>
+    </nav>
+    <aside class="library">
+      <section id="scenes-panel">
+        <header><h2>Storyboard</h2><span id="scene-count" class="count"></span><button type="button" class="icon" id="scene-view" aria-label="Toggle grid" title="Toggle grid"><i data-icon="grid"></i></button></header>
+        <div id="scene-list"></div>
+        <button type="button" class="dashed" id="add-scene" aria-label="Add scene" title="Add scene"><i data-icon="plus"></i><span>Add scene</span></button>
+      </section>
+      <section id="assets-panel" hidden>
+        <header><h2>Project assets</h2></header>
+        <input id="asset-file" type="file" hidden accept="image/jpeg,image/png,image/webp">
+        <button type="button" class="dashed" id="upload-image" aria-label="Upload image" title="Upload image"><i data-icon="upload"></i><span>Upload image</span></button>
+        <button type="button" class="secondary" id="upload-logo" aria-label="Upload logo" title="Upload logo"><i data-icon="image"></i><span>Upload logo</span></button>
+        <div id="asset-list"></div>
+      </section>
+      <section id="audio-panel" hidden>
+        <header><h2>Soundtrack</h2></header>
+        <input id="audio-file" type="file" hidden accept=".mp3,.wav,audio/mpeg,audio/wav">
+        <button type="button" class="dashed" id="upload-audio" aria-label="Upload MP3 or WAV" title="Upload MP3 or WAV"><i data-icon="upload"></i><span>Upload MP3 or WAV</span></button>
+        <p>Use music you have permission to publish. Up to 2 MB.</p>
+        <div id="audio-controls">
+          <strong id="audio-name"></strong>
+          <label>Music volume<input id="audio-volume" type="range" min="0" max="100"></label>
+          <button type="button" class="secondary" id="remove-audio" aria-label="Remove soundtrack" title="Remove soundtrack"><span>Remove soundtrack</span></button>
+        </div>
+      </section>
+    </aside>
+    <section class="preview" aria-label="Video preview">
+      <header>
+        <div class="picker"><i data-icon="ratio"></i><select id="aspect" aria-label="Aspect ratio"></select></div>
+        <div class="picker"><button type="button" class="icon" id="zoom-out" aria-label="Zoom out" title="Zoom out"><i data-icon="minus"></i></button><select id="zoom" aria-label="Preview scale"><option value=".5">50%</option><option value=".75">75%</option><option value="1" selected>Fit</option><option value="1.25">125%</option><option value="1.5">150%</option><option value="2">200%</option></select><button type="button" class="icon" id="zoom-in" aria-label="Zoom in" title="Zoom in"><i data-icon="plus"></i></button></div>
+      </header>
+      <div id="preview-body"><div id="preview-frame"></div></div>
+      <div class="transport">
+        <span><strong id="current-time">00:00</strong> / <span id="total-time"></span></span>
+        <div><button type="button" class="icon" id="previous" aria-label="Previous scene" title="Previous scene"><i data-icon="previous"></i></button><button type="button" class="icon" id="play" aria-label="Play" title="Play"><i data-icon="play"></i></button><button type="button" class="icon" id="next" aria-label="Next scene" title="Next scene"><i data-icon="next"></i></button></div>
+        <div><button type="button" class="icon" id="mute" aria-label="Mute preview" title="Mute preview"><i data-icon="volume"></i></button><button type="button" class="icon" id="fullscreen" aria-label="Full screen" title="Full screen"><i data-icon="fullscreen"></i></button></div>
+      </div>
+      <audio id="preview-audio" preload="metadata" hidden></audio>
+    </section>
+    <aside class="inspector">
+      <header class="tabs"><button type="button" class="active" id="inspector-tab" aria-label="Inspector" title="Inspector"><i data-icon="sliders"></i><span>Inspector</span></button><button type="button" class="tab" id="checks-tab" aria-label="Checks" title="Checks"><i data-icon="check"></i><span>Checks</span></button></header>
+      <section id="inspector-panel">
+        <header><span id="scene-number" class="count"></span>
+          <input id="scene-title" aria-label="Scene name" title="Rename scene" maxlength="48">
+          <button type="button" class="icon" id="scene-menu-button" aria-label="Scene actions" title="Scene actions"><i data-icon="more"></i></button>
+          <div id="scene-menu" hidden><button type="button" class="action" id="act-0" aria-label="Move earlier" title="Move earlier"><span>Move earlier</span></button><button type="button" class="action" id="act-1" aria-label="Move later" title="Move later"><span>Move later</span></button><button type="button" class="action" id="act-2" aria-label="Duplicate scene" title="Duplicate scene"><span>Duplicate scene</span></button><button type="button" class="action" id="act-3" aria-label="Delete scene" title="Delete scene"><span>Delete scene</span></button></div>
+        </header>
+        <div class="pair">
+          <label>Duration (s)<input id="scene-duration" type="number" min="1" max="30" step="1"></label>
+          <label>Transition<select id="scene-transition"></select></label>
+        </div>
+        <label>Layout<select id="scene-layout"></select></label>
+        <details open>
+          <summary><i data-icon="type"></i>Text</summary>
+          <label>Headline<textarea id="scene-headline" rows="2" maxlength="80"></textarea></label>
+          <label>Supporting text<textarea id="scene-body" rows="1" maxlength="130" placeholder="Optional"></textarea></label>
+          <div class="pair">
+            <label>Eyebrow<input id="scene-label" maxlength="40" placeholder="Optional"></label>
+            <label id="ink-control">Text color<select id="scene-ink"><option value="dark">Dark</option><option value="light">Light</option></select></label>
+          </div>
+        </details>
+        <details open><summary><i data-icon="image"></i>Visuals</summary>
+          <label>Scene image<select id="scene-asset"></select></label>
+          <label>Brand accent<input type="color" id="brand-accent"></label>
+        </details>
+      </section>
+      <section id="checks-panel" hidden><h2>Quality checks</h2><ul id="quality-list"></ul></section>
+    </aside>
+    <section class="timeline" aria-label="Timeline">
+      <header><h2>Timeline</h2><span class="divider"></span>
+        <button type="button" class="icon" id="split" aria-label="Split at playhead" title="Split at playhead"><i data-icon="cut"></i></button><button type="button" class="icon" id="duplicate" aria-label="Duplicate scene" title="Duplicate scene"><i data-icon="copy"></i></button><button type="button" class="icon" id="delete" aria-label="Delete scene" title="Delete scene"><i data-icon="trash"></i></button>
+        <small>30 fps</small>
+        <button type="button" class="icon" id="time-out" aria-label="Zoom timeline out" title="Zoom timeline out"><i data-icon="minus"></i></button>
+        <input id="timeline-scale" type="range" min="1" max="5" step=".25" value="1" aria-label="Timeline zoom">
+        <button type="button" class="icon" id="time-in" aria-label="Zoom timeline in" title="Zoom timeline in"><i data-icon="plus"></i></button><button type="button" class="icon" id="fit-timeline" aria-label="Fit timeline" title="Fit timeline"><i data-icon="fit"></i></button>
+      </header>
+      <div class="timeline-grid">
+        <div class="track-labels"><span><i data-icon="video"></i>Video</span><button id="track-audio"><i data-icon="music"></i>Audio</button></div>
+        <div id="track-window">
+          <div id="track-editor">
+            <div id="ruler" aria-hidden="true"></div>
+            <div id="timeline-clips"></div>
+            <button id="audio-track"><canvas id="wave"></canvas><span id="track-name"></span></button>
+            <div id="playhead" aria-hidden="true"></div>
+            <input type="range" aria-label="Playback position" id="scrubber" min="0" step="0.01" value="0">
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="projects-dialog" aria-labelledby="projects-title">
+    <header><h2 id="projects-title">Projects</h2><button type="button" class="icon close" aria-label="Close projects"><i data-icon="close"></i></button></header>
+    <p>Drafts saved in this browser.</p>
+    <input id="project-filter" type="search" placeholder="Search projects" aria-label="Search projects">
+    <div id="project-list"></div>
+    <details><summary>Back up or restore a project</summary><p>The backup includes media and reference notes. Restoring creates a new project. Ratings and export history stay here.</p>
+      <footer><button type="button" class="secondary" id="save-backup" aria-label="Back up current draft" title="Back up current draft"><i data-icon="download"></i><span>Back up current draft</span></button><button type="button" class="secondary" id="restore-backup" aria-label="Restore file" title="Restore file"><i data-icon="upload"></i><span>Restore file</span></button></footer>
+      <input type="file" id="backup-file" accept=".json" hidden>
+    </details>
+    <footer><button type="button" class="secondary" id="orbit-example" aria-label="Orbit demo" title="Orbit demo"><span>Orbit demo</span></button><button type="button" class="secondary" id="aura-example" aria-label="Aura demo" title="Aura demo"><span>Aura demo</span></button><button type="button" class="primary" id="new-project" aria-label="New project" title="New project"><i data-icon="plus"></i><span>New project</span></button></footer>
+    <p class="message" role="status"></p>
+  </dialog>
+  <dialog id="brief-dialog" aria-labelledby="brief-title">
+    <header><h2 id="brief-title">New campaign</h2><button type="button" class="icon close" aria-label="Close brief"><i data-icon="close"></i></button></header>
+    <form id="brief">
+      <label>Product description<textarea name="description" maxlength="1400" rows="4" placeholder="Launch Relay, a scheduling app that helps clinics plan visits in one calendar."></textarea></label>
+      <details id="brief-details">
+        <summary>Audience, format, and creative details</summary>
+        <div class="pair"><label>Project name<input name="name" maxlength="80"></label><label>Objective<select name="objective"></select></label></div>
+        <div class="pair"><label>Target audience<input name="audience" maxlength="100"></label><label>Call to action<input name="cta" maxlength="80"></label></div>
+        <label>Website reference<input name="url" maxlength="500" placeholder="https://your-product.com"></label>
+        <label>Creative notes<textarea name="notes" maxlength="700" rows="2"></textarea></label>
+        <div class="pair" id="brief-options">
+          <label>Starting duration<select name="seconds"><option value="auto">Choose for me</option><option value="15">15 seconds</option><option value="30">30 seconds</option><option value="60">60 seconds</option></select></label>
+          <label>Aspect ratio<select name="aspect"></select></label></div>
+      </details><label class="ai-mode" hidden>Planner<select name="mode"><option value="local">Studio planner</option><option value="ai">AI creative director · uses provider credits</option></select></label>
+      <footer><button class="primary" id="brief-submit">Create campaign</button></footer>
+    </form>
+    <p class="message" role="status"></p>
+  </dialog>
+  <dialog id="direction-dialog" aria-labelledby="direction-title">
+    <header><h2 id="direction-title">Creative direction</h2><button type="button" class="icon close" aria-label="Close direction"><i data-icon="close"></i></button></header>
+    <div id="concept"></div>
+    <label>Visual direction<select id="direction-theme"></select></label>
+    <button type="button" class="secondary" id="create-variant" aria-label="Create a campaign variant" title="Create a campaign variant"><i data-icon="copy"></i><span>Create a campaign variant</span></button>
+    <form id="revision-form">
+      <h3>Request a revision</h3>
+      <label>Target<select id="revision-target"></select></label>
+      <label>Change request<textarea id="revision-instruction" maxlength="500" required rows="2" placeholder="Make this scene 5 seconds or set the headline to Book with confidence."></textarea></label>
+      <label class="ai-mode" hidden>Planner<select name="mode"><option value="local">Studio planner</option><option value="ai">AI creative director · uses provider credits</option></select></label>
+      <footer><button class="primary">Propose revision</button></footer>
+    </form>
+    <div id="revision-proposal" hidden><p></p><button type="button" class="secondary" id="apply-revision" aria-label="Apply revision" title="Apply revision"><i data-icon="check"></i><span>Apply revision</span></button></div>
+    <p class="message" role="status"></p>
+  </dialog>
+  <dialog id="references-dialog" aria-labelledby="references-title">
+    <header><h2 id="references-title">Ad references</h2><button type="button" class="icon close" aria-label="Close references"><i data-icon="close"></i></button></header>
+    <form id="reference-search">
+      <label>Search terms<input name="query" maxlength="100" minlength="2" required></label>
+      <div class="pair"><label>Source<select name="source"></select></label><label>Format<select name="format"></select></label></div>
+      <footer><button class="primary">Find recent ads</button></footer>
+    </form>
+    <p id="reference-status"></p>
+    <div id="reference-results"></div>
+    <details><summary>Browse public ad libraries</summary>
+      <p><a target="_blank" rel="noreferrer" href="https://www.facebook.com/ads/library/">Meta Ad Library</a> · <a target="_blank" rel="noreferrer" href="https://adstransparency.google.com/">Google Ads</a> · <a target="_blank" rel="noreferrer" href="https://ads.tiktok.com/business/creativecenter/inspiration/topads/pc/en">TikTok Top Ads</a></p>
+    </details>
+    <details><summary>Add a reference link</summary>
+      <form id="reference-add"><label>Public post or ad URL<input name="url" type="url" maxlength="650" required></label>
+      <label>Title<input name="title" maxlength="150"></label>
+      <label>What to learn from it<textarea name="notes" rows="2" maxlength="400"></textarea></label>
+      <footer><button class="secondary">Save reference</button></footer></form>
+    </details><h3>Saved for this campaign</h3><div id="saved-references"></div>
+    <p class="message" role="status"></p>
+  </dialog>
+  <dialog id="poster-dialog" aria-labelledby="poster-title">
+    <header><h2 id="poster-title">Poster studio</h2><button type="button" class="icon close" aria-label="Close poster"><i data-icon="close"></i></button></header>
+    <div class="poster-grid"><div id="poster-preview"></div>
+    <form id="poster-form">
+      <div class="pair"><label>Layout<select name="layout"></select></label><label>Aspect ratio<select name="aspect"></select></label></div>
+      <label>Eyebrow<input name="label" maxlength="40"></label><label>Headline<textarea name="headline" rows="2" required maxlength="80"></textarea></label>
+      <label>Supporting text<textarea name="body" rows="2" maxlength="160"></textarea></label><label>Call to action<input name="cta" maxlength="80"></label>
+      <label>Poster image<select name="assetId"></select></label>
+      <footer><button class="primary">Export PNG</button></footer>
+    </form></div>
+    <p class="message" role="status"></p>
+  </dialog>
+  <dialog id="export-dialog" aria-labelledby="export-title">
+    <header><h2 id="export-title">Export video</h2><button type="button" class="icon close" aria-label="Close export"><i data-icon="close"></i></button></header>
+    <form id="export-form"><p id="export-details"></p>
+    <label>Resolution<select id="quality"><option value="720">720p</option><option value="1080">1080p</option></select></label>
+    <footer><button class="primary" id="export-submit">Render MP4</button></footer></form>
+    <p class="message" role="status"></p>
+  </dialog>
+  <dialog id="feedback-dialog" aria-labelledby="feedback-title">
+    <header><h2 id="feedback-title">Rate your export</h2><button type="button" class="icon close" aria-label="Close feedback"><i data-icon="close"></i></button></header>
+    <form id="feedback-form">
+      <label>Export<select name="artifact"></select></label>
+      <section id="feedback-fields">
+        <fieldset><legend>Rating</legend><label><input type="radio" name="rating" value="1" required><span>1</span></label><label><input type="radio" name="rating" value="2" required><span>2</span></label><label><input type="radio" name="rating" value="3" required><span>3</span></label><label><input type="radio" name="rating" value="4" required><span>4</span></label><label><input type="radio" name="rating" value="5" required><span>5</span></label></fieldset>
+        <label>Area<select name="category" required></select></label>
+        <label>Reason<textarea name="reason" rows="3" minlength="5" maxlength="500" required></textarea></label>
+        <p>Your score and reason are sent to the studio operator for this export.</p>
+        <footer><button class="primary">Send feedback</button></footer>
+      </section>
+    </form>
+    <button id="revise-from-feedback" class="secondary" hidden>Request a revision</button>
+    <p class="message" role="status"></p>
+  </dialog>
+  <dialog id="help-dialog" aria-labelledby="help-title">
+    <header><h2 id="help-title">Studio guide</h2><button type="button" class="icon close" aria-label="Close help"><i data-icon="close"></i></button></header>
+    <p>Choose New to create a campaign. Drag storyboard cards to reorder them or use the scene menu. Scrub the ruler and use the scissors to split the current scene at the nearest second.</p>
+    <p>Space plays or pauses. The arrow keys step through scenes. Ctrl or ⌘ Z undoes edits. Hold Shift to redo.</p>
+    <footer><a class="secondary" href="/welcome">About AdPilot</a></footer>
+    <p class="message" role="status"></p>
+  </dialog>
+  <div id="toast" role="status" hidden></div>
+</body>
+</html>

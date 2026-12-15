@@ -15,3 +15,11 @@ jobs:
       - run: npm install
       - run: npm test
       - run: npm audit --omit=dev --audit-level=high
+      - run: npm install --no-save playwright-core@1.56.1
+      - run: node scripts/browser-test.js
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: studio-previews
+          path: screenshots/
+          retention-days: 7
