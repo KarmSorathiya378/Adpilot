@@ -7,3 +7,5 @@ coverage/
 *.log
 .DS_Store
 var/
+screenshots/
+*.adpilot.json

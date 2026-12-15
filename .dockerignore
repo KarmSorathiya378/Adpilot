@@ -1,0 +1,9 @@
+node_modules
+.git
+.env*
+var
+screenshots
+*.adpilot.json
+*.log
+exports
+coverage

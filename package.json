@@ -4,12 +4,20 @@
   "private": true,
   "type": "module",
   "description": "Ad production studio for editable videos, posters, and campaign feedback.",
-  "engines": { "node": ">=22.13.0" },
+  "engines": {
+    "node": ">=22.13.0"
+  },
   "scripts": {
     "start": "node server.js",
     "dev": "node --watch server.js",
-    "test": "node --test",
-    "feedback:report": "node scripts/feedback-report.js"
+    "test": "node --test test/*.test.js",
+    "feedback:report": "node scripts/feedback-report.js",
+    "test:browser": "node scripts/browser-test.js"
   },
-  "dependencies": { "sharp": "0.35.6" }
+  "dependencies": {
+    "sharp": "0.35.6"
+  },
+  "devDependencies": {
+    "playwright-core": "1.56.1"
+  }
 }
