@@ -75,6 +75,25 @@ try {
     }
   }
   console.log('Verified the demo, theme persistence, scene operations, backup restore and seven viewport sizes.')
+  // Package only the fictional sample and public UI. Never export user drafts from a test.
+  await click('#home')
+  await click('#aura-example')
+  for(const kind of ['poster','video']){
+    await click(kind==='poster'?'#open-poster':'#open-export')
+    const download=page.waitForEvent('download',{timeout:240000})
+    await click(kind==='poster'?'#poster-form button':'#export-submit')
+    const filename=kind==='poster'?'screenshots/aura-pro.png':'screenshots/aura-pro.mp4'
+    await (await download).saveAs(filename)
+    const {streams}=JSON.parse(execFileSync('ffprobe',['-v','error','-show_entries','stream=codec_name,duration,width,height','-of','json',filename]))
+    if(kind==='video'){
+      assert.deepEqual(streams.map(s=>s.codec_name),['h264','aac'])
+      assert.equal(streams[0].duration,'20.000000')
+      assert.deepEqual([streams[0].width,streams[0].height],[1280,720])
+    } else assert.deepEqual([streams[0].width,streams[0].height],[1080,1350])
+    await page.waitForSelector('#feedback-dialog[open]')
+    await page.keyboard.press('Escape')
+  }
+  console.log('Verified and saved the Aura Pro sample video and poster.')
   await click('#quick-campaign')
   await page.fill('[name=description]','Launch Relay, a refined tool for clinics. Relay helps teams track appointments. Create an Instagram ad.')
   await click('#brief-submit')

@@ -57,11 +57,20 @@ export function setupWorkshop({getProject,current,selectScene,show,dialog,assetS
     refresh()
     direction()
   }
-  $('create-variant').onclick=()=>{
+  $('create-variant').onclick=async event=>{
     const p=getProject()
     const themes=Object.keys(DIRECTIONS)
     const theme=themes[(themes.indexOf(p.theme)+1)%themes.length]
-    const next=planCampaign({...p,theme,seconds:durationOf(p)<=20?15:durationOf(p)<=40?30:60})
+    const {name,description,objective,audience,cta,url,aspect,notes}=p
+    const brief={name,description,objective,audience,cta,url,aspect,notes,theme,seconds:durationOf(p)<=20?15:durationOf(p)<=40?30:60}
+    const button=event.currentTarget
+    let next
+    button.disabled=true
+    try {
+      const references=(p.references||[]).map(item=>({notes:item.notes}))
+      next=$('variant-mode').value==='ai'?await request('/api/plan',{brief,references}):planCampaign(brief)
+      if(p!==getProject()||!dialog('direction').open)return
+    } catch(err){status('direction',err.message);return} finally {button.disabled=false}
     next.displayName=p.name+' · '+DIRECTIONS[theme].label+' variant'
     next.references=p.references||[]
     next.assets=p.assets

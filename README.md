@@ -2,7 +2,18 @@
 
 **AdPilot turns a short product brief into an editable video ad and a matching social poster.** Start with a sentence, review the creative direction, and decide which images, music, and claims belong in the campaign.
 
-**Repository status**  ·  The studio source is being transferred. This branch currently contains the design and editing modules. The runnable studio, rendering server, and sample media are pending.
+## Start the studio
+
+Install Node.js 22.13 or newer, FFmpeg with libx264, ffprobe, and DejaVu Sans. On Debian or Ubuntu use `sudo apt-get install ffmpeg fonts-dejavu-core`.
+
+```sh
+git clone https://github.com/KarmSorathiya378/Adpilot.git
+cd Adpilot
+npm install
+npm start
+```
+
+Open the [studio](http://127.0.0.1:3000/) or the [playable introduction](http://127.0.0.1:3000/welcome). A fresh browser opens a five-scene Aura Pro campaign. The demo includes product illustrations and an original synthesized soundtrack generated in the browser. Choose **Projects** to return to a draft or open another example.
 
 ## Campaign workflow
 
@@ -24,6 +35,45 @@
 | Sun and moon | Change the workspace theme independently of the artwork. |
 | Ctrl or Command + Z | Undo recent changes. Add Shift to redo. |
 | Projects | Search browser drafts and open the Aura Pro or Orbit example campaign. |
+
+## Drafts, exports and feedback
+
+Drafts are stored in IndexedDB. Choose **Projects → Back up or restore a project** to download a portable JSON file. It contains the brief, copy, reference notes, images and music. Restoring creates a separate draft. Review receipts stay in the original browser.
+
+| Output | Supported settings |
+| --- | --- |
+| Video | H.264 MP4, 30 fps, 720p or 1080p short edge, optional AAC audio |
+| Poster | PNG with a 1080 px short edge |
+| Aspect ratio | 16:9, 9:16, 1:1 or 4:5 |
+| Editing | Up to 12 scenes and 90 seconds, with whole-second timing |
+| Assets | Up to six optimized images including a logo, plus one MP3 or WAV under 2 MB |
+
+The server records a rating, category, and explanation for each rated export. Run `npm run --silent feedback:report` against the same private data directory to see per-format scores, recurring issues and written feedback. Keep that report private.
+
+## Optional services
+
+Copy [the configuration template](.env.example) to `.env` and run `node --env-file=.env server.js` to use local settings. Keep credentials in the host environment.
+
+| Setting | Purpose |
+| --- | --- |
+| `OPENAI_API_KEY`, `OPENAI_MODEL` | Enable opt-in planning and targeted copy edits. The default model is `gpt-4.1-mini`. Provider calls can incur charges. |
+| `BRAVE_SEARCH_API_KEY` | Search recent indexed web pages, including source filters for Instagram, Pinterest, TikTok and Meta. Availability and dates depend on the search index. |
+| `YOUTUBE_API_KEY` | Discover public videos from the last 30 days through YouTube Data API v3. |
+| `ADPILOT_ACCESS_TOKEN` | Gate the editor and APIs using HTTP Basic authentication with username `studio`. Use HTTPS and at least 24 random characters in production. |
+| `ADPILOT_DATA_DIR` | Persistent SQLite directory for export identifiers and feedback. Defaults to `var/adpilot`. |
+
+Search is user-initiated. The search provider receives the query. The AI variant planner also sends saved design notes when explicitly selected. OpenAI receives the submitted brief or selected copy when AI mode is chosen. Website URLs are references. Upload actual screenshots for a product demonstration.
+
+## Verify the build
+
+```sh
+npm test
+CHROME_PATH=/usr/bin/google-chrome npm run test:browser
+```
+
+The browser check runs against a temporary local server, generates screenshots, exercises the editor, and inspects downloaded media with ffprobe. [GitHub Actions](https://github.com/KarmSorathiya378/Adpilot/actions) runs the checks on pushes and pull requests. Open a successful run and download **studio-previews** within seven days for desktop and mobile screenshots, an Aura Pro poster and a 20-second sample MP4.
+
+Read the [product requirements](docs/PRD.md) and [private beta launch guide](docs/LAUNCH.md) for deployment checks and remaining release work.
 
 ## Release scope
 
