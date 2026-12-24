@@ -1,3 +1,4 @@
+import { exportOptions, obtainFootage } from './generation.js'
 import { DIRECTIONS, FEEDBACK_CATEGORIES, POSTER_LAYOUTS, planCampaign, posterFor, reviseCreative, validatePoster } from './campaign.js'
 import { escape, posterComposition } from './composition.js'
 import { MAX_DURATION, durationOf, outputDimensions } from './project.js'
@@ -19,8 +20,8 @@ export async function request(path,payload,signal) {
   return (await post(path,payload,signal)).json()
 }
 export function exportManifest(project,kind) {
-  const {version,name,aspect,accent,theme,motion,exampleArtwork,assets,scenes,poster,audio}=project
-  return {version,name,aspect,accent,theme,motion,exampleArtwork,assets,scenes,...(kind==='poster'?{poster}:{audio})}
+  const {version,name,aspect,accent,theme,motion,cinema,exampleArtwork,assets,scenes,poster,audio}=project
+  return {version,name,aspect,accent,theme,motion,cinema,exampleArtwork,assets,scenes,...(kind==='poster'?{poster}:{audio})}
 }
 export function setupWorkshop({getProject,current,selectScene,show,dialog,assetSources,options,formats,save,persist,refresh,loadProject,announce}) {
   const status=(key,message)=>dialog(key).querySelector('.message').textContent=message
@@ -74,6 +75,7 @@ export function setupWorkshop({getProject,current,selectScene,show,dialog,assetS
     next.displayName=p.name+' · '+DIRECTIONS[theme].label+' variant'
     next.references=p.references||[]
     next.motion=p.motion||next.motion
+    if(p.cinema) next.cinema={...p.cinema}
     next.assets=p.assets
     next.audio=p.audio
     next.poster.assetId=p.poster?.assetId||p.assets.find(a=>a.kind==='image')?.id||null
@@ -202,6 +204,7 @@ export function setupWorkshop({getProject,current,selectScene,show,dialog,assetS
   }
   $('open-export').onclick=()=>{
     show('export')
+    exportOptions(getProject(),durationOf(getProject()),$('export-form').dataset.minimax==='true')
     $('quality').onchange=()=>{
       const p=getProject()
       const size=outputDimensions(p.aspect,Number($('quality').value))
@@ -213,7 +216,7 @@ export function setupWorkshop({getProject,current,selectScene,show,dialog,assetS
     e.preventDefault()
     const key=kind==='poster'?'poster':'export'
     const el=dialog(key)
-    const button=e.target.querySelector('button')
+    const button=kind==='video'?$('export-submit'):e.target.querySelector('button')
     const controller=new AbortController()
     const cancel=()=>controller.abort()
     el.addEventListener('close',cancel)
@@ -221,9 +224,12 @@ export function setupWorkshop({getProject,current,selectScene,show,dialog,assetS
     try {
       if(kind==='poster')validatePoster(p)
       button.disabled=true
+      if(kind==='video') $('credit-new').disabled=true
+      const ticket=kind==='video'?await obtainFootage(p,durationOf(p),request,message=>status(key,message),controller.signal):undefined
+      controller.signal.throwIfAborted()
       status(key,'Rendering… Keep this dialog open. Closing cancels the render.')
       const quality=kind==='poster'?1080:Number($('quality').value)
-      const response=await post('/api/export'+(kind==='poster'?'/poster':''),{quality,project:exportManifest(p,kind)},controller.signal)
+      const response=await post('/api/export'+(kind==='poster'?'/poster':''),{quality,ticket,project:exportManifest(p,kind)},controller.signal)
       const link=document.createElement('a')
       link.href=URL.createObjectURL(await response.blob())
       link.download=/filename="([^"]+)"/.exec(response.headers.get('Content-Disposition'))[1]
@@ -236,7 +242,10 @@ export function setupWorkshop({getProject,current,selectScene,show,dialog,assetS
       openFeedback()
     } catch(err){status(key,err.message)} finally {
       el.removeEventListener('close',cancel)
-      button.disabled=false
+      if(kind==='video') {
+        $('credit-new').disabled=false
+        exportOptions(getProject(),durationOf(getProject()),$('export-form').dataset.minimax==='true')
+      } else button.disabled=false
     }
   }
   poster.onsubmit=e=>download(e,'poster')

@@ -1,3 +1,4 @@
+import { cinemaFrame } from './cinema.js'
 import { matte, motionFrame } from './motion.js'
 import { DIRECTIONS, posterFor } from './campaign.js'
 import { FORMATS, IMAGE_DATA, outputDimensions } from './project.js'
@@ -53,7 +54,7 @@ function fitCopy(scene, { x, top, width, height, fill, bodyColor, size, bodySize
 }
 
 export function composition(project, scene, time = 0, {
-  width, height, idPrefix = 'frame', assetSources, editing = false,
+  width, height, idPrefix = 'frame', assetSources, editing = false, transparent = false,
 } = {}) {
   const [w,h] = outputDimensions(project.aspect,720)
   const compact = w/h < 1.3
@@ -64,6 +65,9 @@ export function composition(project, scene, time = 0, {
   const image = source(project.assets.find(item => item.id === scene.assetId))
   const logo = source(project.assets.find(item => item.kind === 'logo'))
   const age = Math.max(0,Math.min(scene.duration,time))
+  if(project.cinema) {
+    return cinemaFrame(project,scene,age,{w,h,width,height,idPrefix,image,logo,props,transparent},{words,textBlock,imageTag,escape})
+  }
   if (project.motion && project.motion.style!=='classic' && scene.layout!=='photo') {
     return motionFrame(project,scene,age,{w,h,width,height,idPrefix,image,logo,props},{words,textBlock,imageTag,escape})
   }

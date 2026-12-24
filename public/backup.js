@@ -23,7 +23,7 @@ export function decodeBackup(text) {
   try { file = JSON.parse(text) } catch { check(false) }
   check(file?.format === 'adpilot-draft-v1')
   const draft = validateProject(file.draft)
-  const project = pick(draft, 'name version accent aspect exampleArtwork motion')
+  const project = pick(draft, 'name version accent aspect exampleArtwork motion cinema')
   project.id = crypto.randomUUID()
   project.displayName = `${string(draft.displayName || draft.name, 130).slice(0, 119)} · Restored`
   project.url = normalizeUrl(string(draft.url ?? '', 500))

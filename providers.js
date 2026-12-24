@@ -5,6 +5,7 @@ import { validateProject } from './public/project.js'
 const env = process.env
 export const capabilities = {
   ai: Boolean(env.OPENAI_API_KEY),
+  minimax: Boolean(env.MINIMAX_API_KEY),
   references: { youtube: Boolean(env.YOUTUBE_API_KEY), web: Boolean(env.BRAVE_SEARCH_API_KEY) },
 }
 

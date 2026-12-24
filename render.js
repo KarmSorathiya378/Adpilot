@@ -28,16 +28,17 @@ export async function normalizeAssets(project) {
   return { ...project, assets }
 }
 
-async function* frames(project, width, height, signal) {
+async function* frames(project, width, height, signal, transparent) {
   for (const scene of project.scenes) {
     let lastKey
     let lastFrame
     for (let frame = 0; frame < scene.duration * FPS; frame++) {
       signal.throwIfAborted()
-      const svg = composition(project, scene, frame / FPS, { width, height })
+      const svg = composition(project, scene, frame / FPS, { width, height, transparent })
       const key = createHash('sha256').update(svg).digest('base64')
       if (key !== lastKey) {
-        lastFrame = await sharp(Buffer.from(svg)).flatten({ background: '#100d19' }).removeAlpha().raw().toBuffer()
+        const raster=sharp(Buffer.from(svg))
+        lastFrame=await (transparent ? raster.ensureAlpha() : raster.flatten({background:'#100d19'}).removeAlpha()).raw().toBuffer()
         lastKey = key
       }
       yield lastFrame
@@ -60,18 +61,24 @@ async function prepareSoundtrack(audio, directory) {
   return ['-protocol_whitelist', 'file,pipe', '-f', format, '-i', path]
 }
 
-export async function renderProject(project, quality, path, signal = AbortSignal.timeout(300_000)) {
+export async function renderProject(project, quality, path, signal = AbortSignal.timeout(900_000), footage) {
+  if (project.cinema && project.cinema.mode!=='local' && !footage) throw Error('Generate footage first.')
   const [width, height] = outputDimensions(project.aspect, quality)
   const audio = project.audio
   const soundtrack = audio ? await prepareSoundtrack(audio, dirname(path)) : []
+  const source = footage ? [
+    '-protocol_whitelist','file','-f','mov','-i',footage,
+    '-filter_complex',`[1:v]scale=${width}:${height}:force_original_aspect_ratio=increase,crop=${width}:${height},setsar=1,fps=${FPS},setpts=PTS-STARTPTS,tpad=stop_mode=clone:stop_duration=15[plate];[plate][0:v]overlay=shortest=1:format=auto,format=yuv420p[composite]`,
+  ] : []
+  const mapping=['-map',footage?'[composite]':'0:v:0']
   const output = audio ? [
-    '-map', '0:v:0', '-map', '1:a:0', '-af', `volume=${audio.volume},afade=t=in:d=0.2`,
+    '-map', footage?'2:a:0':'1:a:0', '-af', `volume=${audio.volume},afade=t=in:d=0.2`,
     '-c:a', 'aac', '-b:a', '160k', '-t', String(durationOf(project)),
   ] : ['-an']
   const ffmpeg = spawn(process.env.FFMPEG_PATH || 'ffmpeg', [
     '-hide_banner', '-loglevel', 'error', '-y',
-    '-f', 'rawvideo', '-pixel_format', 'rgb24', '-video_size', `${width}x${height}`, '-framerate', String(FPS),
-    '-i', 'pipe:0', ...soundtrack, ...output, '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '19',
+    '-f', 'rawvideo', '-pixel_format', footage?'rgba':'rgb24', '-video_size', `${width}x${height}`, '-framerate', String(FPS),
+    '-i', 'pipe:0', ...source, ...soundtrack, ...mapping, ...output, '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '19',
     '-pix_fmt', 'yuv420p', '-threads', '2', '-movflags', '+faststart', path,
   ], { stdio: ['pipe', 'ignore', 'pipe'], signal, killSignal: 'SIGKILL' })
   let stderr = ''
@@ -80,7 +87,7 @@ export async function renderProject(project, quality, path, signal = AbortSignal
     ffmpeg.on('error', reject)
     ffmpeg.on('close', code => code === 0 ? resolve() : reject(new Error(stderr || `FFmpeg exited with status ${code}.`)))
   })
-  const frameDone = pipeline(Readable.from(frames(project, width, height, signal), { objectMode: false }), ffmpeg.stdin, { signal })
+  const frameDone = pipeline(Readable.from(frames(project, width, height, signal, Boolean(footage)), { objectMode: false }), ffmpeg.stdin, { signal })
   try {
     await Promise.all([frameDone, processDone])
   } catch (error) {

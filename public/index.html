@@ -95,10 +95,18 @@
           </div>
         </details>
         <details open><summary><i data-icon="image"></i>Visuals</summary>
-          <label>Campaign motion<select id="motion-style"></select></label>
+          <label>Video engine<select id="cinema-mode">
+            <option value="">Studio animation</option><option value="local">Local light study</option>
+            <option value="minimax">MiniMax + campaign</option><option value="raw">MiniMax footage only</option>
+          </select></label>
+          <div id="cinema-options" hidden>
+            <label>Visual prompt<textarea id="cinema-prompt" rows="5" maxlength="3000" placeholder="Describe the setting, action, lighting and camera movement"></textarea></label>
+            <small id="cinema-info"></small>
+          </div>
+          <label id="style-field">Campaign motion<select id="motion-style"></select></label>
           <div id="motion-options">
             <div class="pair">
-              <label>Pace<select id="motion-pace"></select></label>
+              <label id="pace-field">Pace<select id="motion-pace"></select></label>
               <label>Screen<select id="motion-device"></select></label>
             </div>
             <label id="crew-size">Characters<select id="motion-count"></select></label>
@@ -214,6 +222,11 @@
     <header><h2 id="export-title">Export video</h2><button type="button" class="icon close" aria-label="Close export"><i data-icon="close"></i></button></header>
     <form id="export-form"><p id="export-details"></p>
     <label>Resolution<select id="quality"><option value="720">720p</option><option value="1080">1080p</option></select></label>
+    <div id="credit-info" hidden>
+      <p id="credit-details"></p>
+      <label id="credit-agree"><input type="checkbox" id="credit-confirm"> Use provider credits for one video</label>
+      <button id="credit-new" type="button" hidden>Discard ticket and set up a new take</button>
+    </div>
     <footer><button class="primary" id="export-submit">Render MP4</button></footer></form>
     <p class="message" role="status"></p>
   </dialog>

@@ -89,7 +89,9 @@ export function planCampaign(input) {
   const project = planProject(brief)
   const sentence = productSentence(brief.description)
   const motion = directMotion(brief.description+'\n'+brief.notes)
-  const animated = motion.style!=='classic'
+  const prompt=brief.notes||brief.description
+  const optical=/\b(?:cinematic|cinema|film look)\b/i.test(prompt) && motion.style!=='arcade'
+  const animated = optical || motion.style!=='classic'
   const copy = campaignCopy(brief.description,project.name)
   const requestedTransition = /\b(iris|sweep|shutter|cut|fade|rise) transitions?\b/i.exec(brief.notes)?.[1].toLowerCase()
   const assumptions = []
@@ -111,12 +113,12 @@ export function planCampaign(input) {
     return {...scene,headline:title,body,label,transition}
   })
   return {
-    ...project, motion, theme: brief.theme, accent: DIRECTIONS[brief.theme].accent, notes: brief.notes,
+    ...project, motion, ...(optical?{cinema:{mode:'local',prompt}}:{}), theme: brief.theme, accent: DIRECTIONS[brief.theme].accent, notes: brief.notes,
     poster: posterFor(project),
     creative: {
       source: 'Studio planner',
-      concept: `${animated ? STYLES[motion.style] : DIRECTIONS[brief.theme].label} ${brief.objective === 'demo' ? 'product walkthrough' : 'product campaign'}`,
-      approach: animated ? `${STYLES[motion.style]} with ${motion.pace} pacing and a ${motion.device} reveal. Use the Visuals controls to adjust the motion.` : DIRECTIONS[brief.theme].approach, assumptions,
+      concept: `${optical ? 'Cinematic' : animated ? STYLES[motion.style] : DIRECTIONS[brief.theme].label} ${brief.objective === 'demo' ? 'product walkthrough' : 'product campaign'}`,
+      approach: optical ? 'Preview the lighting locally. Choose MiniMax in Visuals to generate footage from the prompt.' : animated ? `${STYLES[motion.style]} with ${motion.pace} pacing and a ${motion.device} reveal. Use the Visuals controls to adjust the motion.` : DIRECTIONS[brief.theme].approach, assumptions,
       beats: project.scenes.map(scene => ({ id: scene.id, note: beatNotes[scene.layout] })),
     },
   }
@@ -176,6 +178,10 @@ export function updateBrief(project, fields) {
   const next = planCampaign({ ...oldBrief, ...fields })
   const changed = previous.description!==next.description || previous.notes!==next.notes
   if (changed) {
+    if (project.cinema && project.cinema.prompt===(previous.notes||previous.description)) {
+      if (next.notes||next.description) project.cinema.prompt=next.notes||next.description
+      if (!next.cinema && project.cinema.mode==='local') delete project.cinema
+    } else if (!project.cinema && next.cinema && !previous.cinema) project.cinema=next.cinema
     const settings=project.motion||previous.motion
     project.motion={...settings}
     for (const key of Object.keys(next.motion)) {

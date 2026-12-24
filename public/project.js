@@ -130,7 +130,15 @@ export function qualityChecks(project) {
 
 const validText = (value, limit) => typeof value === 'string' && value.length <= limit
 
+export function validateCinema(cinema) {
+  if (!cinema || !['local','minimax','raw'].includes(cinema.mode) ||
+      !validText(cinema.prompt,3000) || !cinema.prompt.trim() ||
+      Object.keys(cinema).some(k=>!['mode','prompt'].includes(k))) {
+    throw new Error('Choose a cinema mode and enter a visual prompt of up to 3000 characters.')
+  }
+}
 export function validateProject(project) {
+  if (project?.cinema!==undefined) validateCinema(project.cinema)
   if (project?.version !== 1 || (project.motion !== undefined && !validDirection(project.motion)) || !validText(project.name, 80) || !project.name.trim() ||
       typeof project.aspect !== 'string' || !Object.hasOwn(FORMATS, project.aspect) ||
       typeof project.accent !== 'string' || !/^#[a-f\d]{6}$/i.test(project.accent) ||

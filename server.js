@@ -7,14 +7,16 @@ import { join } from 'node:path'
 import { pipeline } from 'node:stream/promises'
 import { createFeedback } from './feedback.js'
 import { DIRECTIONS, validatePoster } from './public/campaign.js'
-import { validateProject } from './public/project.js'
+import { videoService } from './footage.js'
+import { durationOf, validateProject } from './public/project.js'
 import { normalizeAssets, renderPoster, renderProject } from './render.js'
 import { capabilities, planAI, reviseAI, searchReferences } from './providers.js'
 
 const token=process.env.ADPILOT_ACCESS_TOKEN
 if (process.env.NODE_ENV==='production' && (!token || token.length<24)) throw Error('Set a private ADPILOT_ACCESS_TOKEN of at least 24 characters.')
 const feedback=createFeedback()
-const scripts = 'direction stage motion project campaign references theme history backup demo composition timeline studio workshop welcome'.split(' ')
+const video=videoService(process.env.MINIMAX_API_KEY)
+const scripts = 'generation cinema direction stage motion project campaign references theme history backup demo composition timeline studio workshop welcome'.split(' ')
 const publicFiles = new Map([
   ['/', ['index.html', 'text/html']], ['/welcome',['welcome.html','text/html']],
   ['/style.css',['style.css','text/css']], ['/brand.svg',['brand.svg','image/svg+xml']],
@@ -48,24 +50,29 @@ async function exportArtifact(req,res,kind) {
   busy=true
   const stop = new AbortController()
   res.once('close',()=>stop.abort())
-  const signal=AbortSignal.any([stop.signal,AbortSignal.timeout(300000)])
+  const signal=AbortSignal.any([stop.signal,AbortSignal.timeout(900000)])
   let directory
   try {
-    const {project:manifest,quality}=await readRequest(req,6_500_000)
+    const {project:manifest,quality,ticket}=await readRequest(req,6_500_000)
     if (![720,1080].includes(quality)) throw Error('Choose 720p or 1080p.')
     validateProject(manifest)
     if (manifest.theme!==undefined && (typeof manifest.theme!=='string'||!Object.hasOwn(DIRECTIONS,manifest.theme))) throw Error('Unknown theme.')
     if (kind==='poster') validatePoster(manifest)
     const project=await normalizeAssets(manifest)
-    let output, size
+    let output, size, footage
+    if (kind==='video' && project.cinema && project.cinema.mode!=='local') {
+      directory=await mkdtemp(join(tmpdir(),'adpilot-'))
+      footage=join(directory,'source.mp4')
+      await video.download(ticket,{cinema:project.cinema,aspect:project.aspect,seconds:durationOf(project)},footage,signal)
+    }
     try {
       if (kind==='poster') {
         output=await renderPoster(project,quality)
         size=output.length
       } else {
-        directory=await mkdtemp(join(tmpdir(),'adpilot-'))
+        directory??=await mkdtemp(join(tmpdir(),'adpilot-'))
         output=join(directory,'video.mp4')
-        await renderProject(project,quality,output,signal)
+        await renderProject(project,quality,output,signal,footage)
         size=(await stat(output)).size
       }
       signal.throwIfAborted()
@@ -84,6 +91,7 @@ async function exportArtifact(req,res,kind) {
   }
 }
 const routes = new Map([
+  ['/api/cinema/start',[video.start,3]],['/api/cinema/status',[video.status,60]],
   ['/api/references',[searchReferences,20]],['/api/plan',[planAI,12]],['/api/revise',[reviseAI,12]],
   ['/api/feedback',[data=>feedback.submit(data),40]],
 ])

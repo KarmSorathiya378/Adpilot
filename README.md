@@ -36,7 +36,25 @@ In a new campaign, describe the product in the brief and put the visual directio
 
 Use **Visuals** to adjust motion style, pace, screen and the arcade cast size (one to six). Edit transitions per scene. Assign a real image to the product scene, and optionally another to the opening. The renderer projects the supplied images onto a screen. It does not invent application interactions. Full-bleed photos keep their original layout.
 
-Motion is procedural. The planner chooses among built-in models and animations. It cannot synthesize arbitrary 3D objects from a description. The preview and server share one time-based SVG renderer. Motion settings travel in the draft backup, and older drafts open with Classic motion. Open new animated backups in a version with motion support.
+Studio animation is procedural. The planner chooses among built-in models and animations. It cannot synthesize arbitrary 3D objects from a description. The preview and server share one time-based SVG renderer. Motion settings travel in the draft backup, and older drafts open with Classic motion. Open new animated backups in a version with motion support.
+
+## Free-form video generation
+
+Choose **Visuals → Video engine**. The two MiniMax modes accept a visual prompt of up to 3,000 characters, independently of the Studio planner. Set `MINIMAX_API_KEY` in the server environment and restart AdPilot. Keep provider keys out of drafts and the browser. A paid generation starts only after confirmation in Export.
+
+| Mode | Output |
+| --- | --- |
+| MiniMax footage only | Send your prompt unchanged to MiniMax H3. Use this for a standalone shot without campaign text or product layers. |
+| MiniMax + campaign | Request a continuous background with clear space. Composite the current storyboard text and authentic uploaded images in AdPilot. Verify the generated footage before publishing. |
+| Local light study | Render a procedural camera flight through light trails. The prompt controls colors, speed, roll, strand count and variation. This mode does not synthesize arbitrary subjects. |
+
+A cinematic brief starts in the local mode. The canvas and poster use the local lighting preview even when a MiniMax mode is selected. Only the exported video contains provider footage. The cinematic compositor uses its own title animation and cross-scene camera timing. Switch to Studio animation to use the original scene transitions.
+
+For MiniMax, use a 4–15 second timeline. The server sends the visual prompt and format, never uploaded screenshots, soundtracks or the rest of the draft. H3 produces silent 768P footage. The 4:5 format uses a center crop from 3:4. AdPilot scales to the chosen export size and adds only an attached soundtrack. A 1080p export does not increase the source detail.
+
+Generation uses [MiniMax Video v2](https://platform.minimax.io/docs/api-reference/video-generation-v2-create) and its [task query API](https://platform.minimax.io/docs/api-reference/video-generation-v2-query). Closing Export stops polling while a submitted job may continue to incur charges. Reopen Export in the same tab to reuse the most recent ticket for the same prompt and format, or discard it to request another take. Tickets live on one server for up to two hours and expire on restart. Signed media links may expire sooner. Backups preserve the prompt and mode, without the paid clip or ticket. Save the MP4 to keep a particular take.
+
+The server accepts MP4 downloads up to 100 MB over HTTPS from MiniMax media hosts. For a different verified provider CDN, set `MINIMAX_MEDIA_HOST` to its exact hostname. Missing credentials and failed jobs return an error. They never replace paid footage with a local export.
 
 ## Editor controls
 

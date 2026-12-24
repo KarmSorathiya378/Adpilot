@@ -266,11 +266,42 @@ for (const [field,values] of Object.entries({
   }
 }
 
+function describeCinema() {
+  const mode=project.cinema?.mode
+  $('cinema-mode').value=mode||''
+  $('cinema-options').hidden=!mode
+  $('cinema-prompt').value=project.cinema?.prompt||''
+  $('cinema-info').textContent=mode==='local'
+    ? 'Procedural preview of colors, light trails and camera motion. Choose MiniMax for free-form video.'
+    : 'Preview and poster use local lighting. MiniMax generates footage at export for 4–15 seconds. '+(mode==='raw'?'No titles or images will be added.':'AdPilot adds your titles and real images over the footage.')
+  $('style-field').hidden=Boolean(mode)
+  $('pace-field').hidden=Boolean(mode)
+  $('motion-options').hidden=mode?mode==='raw':(project.motion||DEFAULT_DIRECTION).style==='classic'
+  $('crew-size').hidden=Boolean(mode)||project.motion?.style!=='arcade'
+}
+$('cinema-mode').onchange=e=>{
+  pause()
+  const mode=e.target.value
+  if (mode) project.cinema={mode,prompt:project.cinema?.prompt||project.notes||project.description||project.name}
+  else delete project.cinema
+  refresh()
+  save()
+}
+$('cinema-prompt').onchange=e=>{
+  if (!project.cinema) return
+  const prompt=e.target.value.trim()
+  if (!prompt) {
+    e.target.value=project.cinema.prompt
+    return announce('Enter a visual prompt.')
+  }
+  project.cinema.prompt=prompt
+  refresh()
+  save()
+}
 function renderInspector() {
   const motion=project.motion||DEFAULT_DIRECTION
   for (const field of Object.keys(DEFAULT_DIRECTION)) $('motion-'+field).value=motion[field]
-  $('motion-options').hidden=motion.style==='classic'
-  $('crew-size').hidden=motion.style!=='arcade'
+  describeCinema()
   const scene=current()
   $('scene-number').textContent=small(selected)
   for(const key of ['title','label','headline','body','layout','transition','duration']) $('scene-'+key).value=scene[key]
@@ -578,6 +609,7 @@ async function start() {
   }
   fetch('/api/capabilities').then(r=>r.json()).then(data=>{
     ai=Boolean(data.ai)
+    $('export-form').dataset.minimax=String(Boolean(data.minimax))
     $('reference-status').textContent=data.references?.web||data.references?.youtube?'Search the last 30 days of public references.':'Live search requires a configured search provider. You can add a public link below.'
     for(const label of document.querySelectorAll('.ai-mode')) label.hidden=!ai||(label.closest('#brief')&&editing)
   }).catch(()=>{})
