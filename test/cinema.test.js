@@ -92,8 +92,8 @@ test('fixture provider follows the v2 protocol and composites a real MP4 with a 
   for(const scene of p.scenes)scene.duration=1
   const path=join(dir,'out.mp4')
   await renderProject(p,720,path,signal,clip)
-  const {streams}=JSON.parse(execFileSync('ffprobe',['-v','error','-show_entries','stream=codec_name,nb_frames,width,height','-of','json',path]))
-  assert.deepEqual(streams,[{codec_name:'h264',width:720,height:1280,nb_frames:'120'}])
+  const {streams}=JSON.parse(execFileSync('ffprobe',['-v','error','-show_entries','stream=codec_name,nb_frames,width,height,duration,avg_frame_rate','-of','json',path]))
+  assert.deepEqual(streams,[{codec_name:'h264',width:720,height:1280,nb_frames:'120',duration:'4.000000',avg_frame_rate:'30/1'}])
   const pixels=execFileSync('ffmpeg',['-v','error','-ss','0.6','-i',path,'-frames:v','1','-vf','scale=180:320','-pix_fmt','rgb24','-f','rawvideo','-'])
   assert.ok(pixels[0]>200 && pixels[2]<40)
   assert.ok(pixels.some((n,i)=>i%3===2 && n>180),'campaign type over provider plate')

@@ -70,7 +70,9 @@ export async function renderProject(project, quality, path, signal = AbortSignal
     '-protocol_whitelist','file','-f','mov','-i',footage,
     '-filter_complex',`[1:v]scale=${width}:${height}:force_original_aspect_ratio=increase,crop=${width}:${height},setsar=1,fps=${FPS},setpts=PTS-STARTPTS,tpad=stop_mode=clone:stop_duration=15[plate];[plate][0:v]overlay=shortest=1:format=auto,format=yuv420p[composite]`,
   ] : []
-  const mapping=['-map',footage?'[composite]':'0:v:0']
+  // Overlay frames may have a zero-duration final packet. Give the muxer
+  // an explicit constant cadence so the last frame occupies its full 1/30 s.
+  const mapping=footage ? ['-map','[composite]','-r',String(FPS),'-fps_mode','cfr'] : ['-map','0:v:0']
   const output = audio ? [
     '-map', footage?'2:a:0':'1:a:0', '-af', `volume=${audio.volume},afade=t=in:d=0.2`,
     '-c:a', 'aac', '-b:a', '160k', '-t', String(durationOf(project)),
