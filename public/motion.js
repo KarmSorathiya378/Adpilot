@@ -10,7 +10,7 @@ const dark='#0a0c20', light='#fffaf3'
 export function matte(transition,w,h,progress,accent) {
   const p=clamp(progress)
   if(p>=1)return ''
-  if(transition==='sweep'||transition==='shutter'){
+  if(transition==='bands'||transition==='sweep'||transition==='shutter'){
     return range(6,i=>{
       const k=ease((p-.045*i)/.775)
       const flip=transition==='shutter'&&i%2

@@ -1,3 +1,4 @@
+import { directorBrief } from './public/cinetic.js'
 import { planCampaign, validatePoster } from './public/campaign.js'
 import { makeReference, REFERENCE_SOURCES } from './public/references.js'
 import { validateProject } from './public/project.js'
@@ -81,7 +82,8 @@ export async function planAI({brief,references=[]}) {
   const base = planCampaign(brief)
   const {name,description,audience,notes,cta,objective,scenes} = base
   const inspiration = references.slice(0,20).map(ref=>String(ref.notes||'').slice(0,400))
-  const result = await generate('Plan a 4-shot product ad in the supplied shot order and a matching poster. Keep label under 40 characters, headline under 80 and body under 130. End with the requested call to action. Include one visual note under 200 characters per shot.',
+  const direction=base.motion?.style==='cinetic' ? directorBrief+' ' : ''
+  const result = await generate(direction+'Plan a 4-shot product ad in the supplied shot order and a matching poster. Keep label under 40 characters, headline under 80 and body under 130. End with the requested call to action. Include one visual note under 200 characters per shot.',
     {name,description,audience,notes,cta,objective,scenes,inspiration},{
       concept:string,approach:string,poster:{type:'object',properties:copy,required:Object.keys(copy),additionalProperties:false},
       scenes:{type:'array',items:{type:'object',properties:{...copy,note:string},required:[...Object.keys(copy),'note'],additionalProperties:false}},

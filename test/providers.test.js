@@ -26,6 +26,8 @@ test('discovery uses recent results and planning accepts a scoped four-shot resp
     assert.equal(hostname,'api.openai.com')
     const body=JSON.parse(options.body)
     assert.equal(body.store,false)
+    if(JSON.parse(body.messages[1].content).notes==='Cinetic Studio')
+      assert.match(body.messages[0].content,/Start inside the real artwork/)
     const user=JSON.parse(body.messages[1].content)
     assert.ok(!JSON.stringify(user).includes('PRIVATE_MEDIA'))
     const result=user.scenes?{
@@ -46,6 +48,9 @@ test('discovery uses recent results and planning accepts a scoped four-shot resp
   assert.equal(draft.motion.style,'arcade')
   assert.equal(draft.scenes.at(-1).headline,'Get Relay')
   assert.equal(draft.scenes.at(-1).body,'example.com/download')
+  const cinetic=await planAI({brief:{description:'Relay helps teams plan releases.',notes:'Cinetic Studio'}})
+  assert.equal(cinetic.motion.style,'cinetic')
+  assert.equal(cinetic.scenes[1].transition,'bands')
   const proposal=await reviseAI({current:{...copy,headline:'Before',assetId:'PRIVATE_MEDIA'},instruction:'Simplify the headline'})
   assert.deepEqual(proposal.patch,{headline:copy.headline})
 })

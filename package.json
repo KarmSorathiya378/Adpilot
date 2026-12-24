@@ -12,6 +12,7 @@
     "dev": "node --watch server.js",
     "test": "node --test test/*.test.js",
     "feedback:report": "node scripts/feedback-report.js",
+    "review:pace": "python3 -B vendor/cinetic/tempo.py",
     "test:browser": "node scripts/browser-test.js"
   },
   "dependencies": {

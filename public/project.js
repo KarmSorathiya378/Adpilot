@@ -10,7 +10,7 @@ export const LAYOUTS = {
   photo: 'Full bleed', orbit: 'Orbit reveal', statement: 'Title card',
   product: 'Product frame', benefits: 'Benefits', action: 'Call to action',
 }
-export const TRANSITIONS = { cut: 'Cut', fade: 'Fade in', rise: 'Rise in', iris:'Iris', sweep:'Color sweep', shutter:'Split shutter' }
+export const TRANSITIONS = { cut: 'Cut', bands:'Cinetic bands', fade: 'Fade in', rise: 'Rise in', iris:'Iris', sweep:'Color sweep', shutter:'Split shutter' }
 export const MAX_SCENES = 12
 export const MAX_DURATION = 90
 export const MAX_ASSETS = 6

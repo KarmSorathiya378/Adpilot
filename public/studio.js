@@ -277,7 +277,10 @@ function describeCinema() {
   $('style-field').hidden=Boolean(mode)
   $('pace-field').hidden=Boolean(mode)
   $('motion-options').hidden=mode?mode==='raw':(project.motion||DEFAULT_DIRECTION).style==='classic'
-  $('crew-size').hidden=Boolean(mode)||project.motion?.style!=='arcade'
+  const cinetic=project.motion?.style==='cinetic'
+  $('device-field').hidden=cinetic&&!mode
+  $('crew-size').hidden=Boolean(mode)||(!cinetic&&project.motion?.style!=='arcade')
+  $('count-name').textContent=cinetic?'Extra bands':'Characters'
 }
 $('cinema-mode').onchange=e=>{
   pause()

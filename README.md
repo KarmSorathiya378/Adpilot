@@ -38,6 +38,20 @@ Use **Visuals** to adjust motion style, pace, screen and the arcade cast size (o
 
 Studio animation is procedural. The planner chooses among built-in models and animations. It cannot synthesize arbitrary 3D objects from a description. The preview and server share one time-based SVG renderer. Motion settings travel in the draft backup, and older drafts open with Classic motion. Open new animated backups in a version with motion support.
 
+## Cinetic Studio
+
+Include **Cinetic Studio** in the campaign brief or creative notes. The local planner writes product-focused shot directions, assigns staggered transitions and keeps the final CTA still. To change an existing draft's rendering while keeping its copy, choose **Visuals → Studio animation → Campaign motion → Cinetic Studio**. For existing scenes choose **Cinetic bands** to exchange strips of outgoing and arriving pictures. Adjust pace and band count in Visuals.
+
+Assign a real opening capture and a workspace image to the product scene. The benefit scene reuses that product image for the moving rows. A poster uses the same treatment. The editor, MP4 and backup need no additional packages. The optional AI planner also receives Cinetic direction for these briefs. MiniMax is a separate engine.
+
+Review an exported video with Python 3, NumPy, FFmpeg and ffprobe installed. The report path must be new.
+
+```sh
+npm run review:pace -- movie.mp4 --tail 1.2 --out pace.json
+```
+
+The report identifies passages to check visually. The [AdPilot agent guide](.agents/skills/cinetic-studio/SKILL.md) and [source notes](vendor/cinetic/README.md) document the adaptation of [Leonxlnx/cinetic](https://github.com/Leonxlnx/cinetic).
+
 ## Free-form video generation
 
 Choose **Visuals → Video engine**. The two MiniMax modes accept a visual prompt of up to 3,000 characters, independently of the Studio planner. Set `MINIMAX_API_KEY` in the server environment and restart AdPilot. Keep provider keys out of drafts and the browser. A paid generation starts only after confirmation in Export.

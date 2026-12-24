@@ -1,5 +1,5 @@
 // Prompts select bounded geometry and timing parameters, never executable code.
-export const STYLES = {classic:'Classic', arcade:'Arcade 3D', dimensional:'Studio 3D', kinetic:'Motion graphics'}
+export const STYLES = {classic:'Classic', cinetic:'Cinetic Studio', arcade:'Arcade 3D', dimensional:'Studio 3D', kinetic:'Motion graphics'}
 export const PACES = {slow:0.65, normal:1, fast:1.45}
 export const DEVICES = {laptop:'Laptop', panel:'Floating panel'}
 export const DEFAULT_DIRECTION = {style:'classic', pace:'normal', count:4, device:'panel'}
@@ -26,6 +26,7 @@ export function directMotion(value) {
   if(type || game) style='kinetic'
   if(!flat && depth) style='dimensional'
   if(!flat && game && !noCast) style='arcade'
+  if(/\b(?:cinetic|cimetic)(?: studio)?\b/.test(text) && !/\b(?:no|without|avoid) (?:cinetic|cimetic)\b/.test(text)) style='cinetic'
   const pace=/\b(?:fast|rapid|energetic|snappy|quick)\b/.test(text)?'fast':
     /\b(?:slow|slower|gentle|calm|relaxed)\b/.test(text)?'slow':'normal'
   const number=/\b(one|two|three|four|five|six|[1-6])\s+(?:(?:animated|ai|coding|3d|robot)\s+)*(?:agents?|bots?|players?|characters?|robots?)\b/.exec(text)?.[1]

@@ -1,3 +1,4 @@
+import { shotDirection } from './cinetic.js'
 import { directMotion, STYLES } from './direction.js'
 import { FORMATS, OBJECTIVES, planProject } from './project.js'
 
@@ -89,11 +90,13 @@ export function planCampaign(input) {
   const project = planProject(brief)
   const sentence = productSentence(brief.description)
   const motion = directMotion(brief.description+'\n'+brief.notes)
+  const cinetic=motion.style==='cinetic'
   const prompt=brief.notes||brief.description
-  const optical=/\b(?:cinematic|cinema|film look)\b/i.test(prompt) && motion.style!=='arcade'
+  const optical=/\b(?:cinematic|cinema|film look)\b/i.test(prompt) && motion.style!=='arcade' && !cinetic
   const animated = optical || motion.style!=='classic'
   const copy = campaignCopy(brief.description,project.name)
-  const requestedTransition = /\b(iris|sweep|shutter|cut|fade|rise) transitions?\b/i.exec(brief.notes)?.[1].toLowerCase()
+  const parallel=cinetic && brief.objective==='launch' && /^run (.{3,32}s) in parallel$/i.exec(copy.headline)
+  const requestedTransition = /\b(bands|iris|sweep|shutter|cut|fade|rise) transitions?\b/i.exec(brief.notes)?.[1].toLowerCase()
   const assumptions = []
   if (!brief.name && !brief.url) assumptions.push('Confirm the product name. The brief did not identify one.')
   if (!brief.audience) assumptions.push('Audience is open. The draft uses broadly readable product language.')
@@ -105,21 +108,23 @@ export function planCampaign(input) {
     let body = benefit ? copy.body : scene.body
     if (scene.layout==='product' && brief.objective==='demo') body=shorten(sentence,100)
     if (!animated) return {...scene,headline,body,transition:index && requestedTransition || scene.transition}
-    const transition=index && requestedTransition || ['cut','sweep','iris','shutter'][index]
+    const transition=index && requestedTransition || (cinetic ? ['cut','bands','bands','bands'] : ['cut','sweep','iris','shutter'])[index]
     const label=scene.layout==='action' ? '' : scene.layout==='product' ? 'PRODUCT VIEW' :
       benefit ? '' : scene.label
     const title=scene.layout==='product' && brief.objective==='launch' ?
       (/\bworkspace\b/i.test(sentence)?'One workspace':'A closer look.') : headline
+    if (parallel && scene.layout==='orbit') body=parallel[1]
+    if (cinetic) return {...scene,headline:parallel && benefit?'Run them in parallel':title,body,label:'',transition}
     return {...scene,headline:title,body,label,transition}
   })
   return {
     ...project, motion, ...(optical?{cinema:{mode:'local',prompt}}:{}), theme: brief.theme, accent: DIRECTIONS[brief.theme].accent, notes: brief.notes,
-    poster: posterFor(project),
+    poster: cinetic ? {...posterFor(project),label:project.name.slice(0,40)} : posterFor(project),
     creative: {
       source: 'Studio planner',
       concept: `${optical ? 'Cinematic' : animated ? STYLES[motion.style] : DIRECTIONS[brief.theme].label} ${brief.objective === 'demo' ? 'product walkthrough' : 'product campaign'}`,
-      approach: optical ? 'Preview the lighting locally. Choose MiniMax in Visuals to generate footage from the prompt.' : animated ? `${STYLES[motion.style]} with ${motion.pace} pacing and a ${motion.device} reveal. Use the Visuals controls to adjust the motion.` : DIRECTIONS[brief.theme].approach, assumptions,
-      beats: project.scenes.map(scene => ({ id: scene.id, note: beatNotes[scene.layout] })),
+      approach: cinetic ? 'Start inside the product image. Transfer it into a close view, connect the benefit to the real screen, then leave the action still for reading.' : optical ? 'Preview the lighting locally. Choose MiniMax in Visuals to generate footage from the prompt.' : animated ? `${STYLES[motion.style]} with ${motion.pace} pacing and a ${motion.device} reveal. Use the Visuals controls to adjust the motion.` : DIRECTIONS[brief.theme].approach, assumptions,
+      beats: project.scenes.map(scene => ({ id: scene.id, note: cinetic ? shotDirection[scene.layout] : beatNotes[scene.layout] })),
     },
   }
 }
@@ -155,8 +160,8 @@ export function reviseCreative({ scope, instruction, scene, poster }) {
   } else if (scope === 'poster' && /larger imag|product|screenshot|split/.test(text)) {
     patch = { layout: /split/.test(text) ? 'split' : 'showcase' }
     reason = 'Give the product visual a dedicated area.'
-  } else if (scope==='scene' && /\b(?:iris|sweep|shutter)\b/.test(text)) {
-    patch={transition:text.match(/\b(?:iris|sweep|shutter)\b/)[0]}
+  } else if (scope==='scene' && /\b(?:bands|iris|sweep|shutter)\b/.test(text)) {
+    patch={transition:text.match(/\b(?:bands|iris|sweep|shutter)\b/)[0]}
     reason='Use the selected animated transition.'
   } else if (scope === 'scene' && (seconds || /slower|faster|longer|shorter|speed up/.test(text))) {
     const duration = seconds ? Number(seconds) : scene.duration + (/slower|longer/.test(text) ? 1 : -1)
@@ -205,6 +210,13 @@ export function updateBrief(project, fields) {
     project.creative.assumptions = next.creative.assumptions
     project.creative.concept = next.creative.concept
     project.creative.approach = next.creative.approach
+    if (previous.motion.style!==next.motion.style) {
+      for (const beat of project.creative.beats||[]) {
+        const layout=project.scenes.find(s=>s.id===beat.id)?.layout
+        if (beat.note===(previous.motion.style==='cinetic'?shotDirection:beatNotes)[layout])
+          beat.note=(next.motion.style==='cinetic'?shotDirection:beatNotes)[layout]||beat.note
+      }
+    }
   }
   if (project.displayName && project.name !== next.name) delete project.displayName
   for (const key of ['name','objective','description','audience','notes','url','cta']) project[key] = next[key]

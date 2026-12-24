@@ -1,3 +1,4 @@
+import { cineticFrame } from './cinetic.js'
 import { cinemaFrame } from './cinema.js'
 import { matte, motionFrame } from './motion.js'
 import { DIRECTIONS, posterFor } from './campaign.js'
@@ -67,6 +68,9 @@ export function composition(project, scene, time = 0, {
   const age = Math.max(0,Math.min(scene.duration,time))
   if(project.cinema) {
     return cinemaFrame(project,scene,age,{w,h,width,height,idPrefix,image,logo,props,transparent},{words,textBlock,imageTag,escape})
+  }
+  if (project.motion?.style==='cinetic' && scene.layout!=='photo') {
+    return cineticFrame(project,scene,age,{w,h,width,height,idPrefix,logo,props,source},{words,textBlock,imageTag,escape})
   }
   if (project.motion && project.motion.style!=='classic' && scene.layout!=='photo') {
     return motionFrame(project,scene,age,{w,h,width,height,idPrefix,image,logo,props},{words,textBlock,imageTag,escape})
