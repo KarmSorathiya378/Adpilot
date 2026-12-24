@@ -1,3 +1,4 @@
+import { STYLES, DEVICES, PACES, DEFAULT_DIRECTION } from './direction.js'
 import { FORMATS, IMAGE_LAYOUTS, LAYOUTS, OBJECTIVES, TRANSITIONS, MAX_ASSETS, MAX_DURATION, MAX_SCENES, durationOf, makeScene, qualityChecks, sceneAt, validateProject } from './project.js'
 import { composition, escape } from './composition.js'
 import { planCampaign, updateBrief } from './campaign.js'
@@ -144,7 +145,8 @@ $('zoom-out').onclick=()=>zoom(-1)
 $('zoom-in').onclick=()=>zoom(1)
 function draw() {
   const {scene,start}=sceneAt(project,position)
-  const age=!playing&&position===start&&scene.transition!=='cut'?.45:position-start
+  const previewAge=project.motion?.pace==='slow' ? .8 : .5
+  const age=!playing && position===start && scene.transition!=='cut' ? previewAge : position-start
   $('preview-frame').innerHTML=composition(project,scene,age,{idPrefix:'preview',assetSources,editing:true})
   $('current-time').textContent=timecode(position)
   $('scrubber').value=position
@@ -250,7 +252,25 @@ function media() {
   $('audio-volume').value=(track?.volume??.45)*100
   audio.volume=track?.volume??.45
 }
+for (const [field,values] of Object.entries({
+  style:STYLES, device:DEVICES, pace:Object.fromEntries(Object.keys(PACES).map(v=>[v,v])),
+  count:{1:'1',2:'2',3:'3',4:'4',5:'5',6:'6'}
+})) {
+  const input=$('motion-'+field)
+  input.innerHTML=options(values)
+  input.onchange=()=>{
+    pause()
+    project.motion={...DEFAULT_DIRECTION,...project.motion,[field]:field==='count'?Number(input.value):input.value}
+    refresh()
+    save()
+  }
+}
+
 function renderInspector() {
+  const motion=project.motion||DEFAULT_DIRECTION
+  for (const field of Object.keys(DEFAULT_DIRECTION)) $('motion-'+field).value=motion[field]
+  $('motion-options').hidden=motion.style==='classic'
+  $('crew-size').hidden=motion.style!=='arcade'
   const scene=current()
   $('scene-number').textContent=small(selected)
   for(const key of ['title','label','headline','body','layout','transition','duration']) $('scene-'+key).value=scene[key]
@@ -274,7 +294,7 @@ function refresh(fields=true) {
   $('scene-list').innerHTML=project.scenes.map((scene,i)=>{
     const item=project.assets.find(a=>scene.assetId===a.id)
     const thumb=scene.layout==='photo'&&item?`<img alt="" draggable="false" src="${escape(assetSources.get(item.data))}">`:
-      composition(project,scene,.5,{idPrefix:'thumb'+i,assetSources})
+      composition(project,scene,project.motion?.pace==='slow' ? .8 : .5,{idPrefix:'thumb'+i,assetSources})
     return `<button draggable="true" class="scene-card" data-scene-index="${i}"><span class="scene-thumb">${thumb}<small>${small(i)}</small></span>
       <span class="scene-info"><span class="scene-title">${escape(scene.title)}</span><small>${scene.duration}.0s</small></span></button>`
   }).join('')

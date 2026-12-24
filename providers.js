@@ -88,7 +88,9 @@ export async function planAI({brief,references=[]}) {
   if (result.scenes?.length!==scenes.length) throw new Error('The planner returned an incomplete storyboard.')
   for (const [i,scene] of scenes.entries()) {
     const {label,headline,body,note}=result.scenes[i]
-    Object.assign(scene,{label,headline,body})
+    // The user's explicit CTA and destination must survive provider rewrites.
+    if(scene.layout==='action') scene.label=label
+    else Object.assign(scene,{label,headline,body:headline.trim().toLowerCase()===body.trim().toLowerCase()?'':body})
     base.creative.beats[i].note=note.slice(0,240)
   }
   Object.assign(base.creative,{source:'AI creative director',concept:result.concept.slice(0,100),approach:result.approach.slice(0,380)})

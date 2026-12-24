@@ -1,3 +1,4 @@
+import { validDirection } from './direction.js'
 export const FORMATS = {
   '16:9': { label: 'Landscape', dimensions: [16, 9] },
   '9:16': { label: 'Portrait', dimensions: [9, 16] },
@@ -9,7 +10,7 @@ export const LAYOUTS = {
   photo: 'Full bleed', orbit: 'Orbit reveal', statement: 'Title card',
   product: 'Product frame', benefits: 'Benefits', action: 'Call to action',
 }
-export const TRANSITIONS = { cut: 'Cut', fade: 'Fade in', rise: 'Rise in' }
+export const TRANSITIONS = { cut: 'Cut', fade: 'Fade in', rise: 'Rise in', iris:'Iris', sweep:'Color sweep', shutter:'Split shutter' }
 export const MAX_SCENES = 12
 export const MAX_DURATION = 90
 export const MAX_ASSETS = 6
@@ -72,9 +73,11 @@ export function planProject({
   audience = audience.trim().slice(0, 100)
   if (!Object.hasOwn(storyboards, objective)) throw new Error('Choose a valid video objective.')
   if (![15, 30, 60].includes(seconds) || !Object.hasOwn(FORMATS, aspect)) throw new Error('Choose a supported duration and aspect ratio.')
+  const path = url ? new URL(url).pathname : ''
+  const destination = path && path !== '/' && (domain+path).length <= lengths.body ? domain+path : domain
   const copy = {
     name, meet: `Meet ${name}`, benefit: description ? 'What it does' : name,
-    description, audience: audience ? `For ${audience}` : '', cta, domain,
+    description, audience: audience ? `For ${audience}` : '', cta, domain: destination,
   }
   const rows = [...storyboards[objective], ['Call to action', 3, 'action', 'NEXT STEP', 'cta', 'domain']]
   const scenes = rows.map(([title, duration, layout, label, headline, body]) =>
@@ -128,7 +131,7 @@ export function qualityChecks(project) {
 const validText = (value, limit) => typeof value === 'string' && value.length <= limit
 
 export function validateProject(project) {
-  if (project?.version !== 1 || !validText(project.name, 80) || !project.name.trim() ||
+  if (project?.version !== 1 || (project.motion !== undefined && !validDirection(project.motion)) || !validText(project.name, 80) || !project.name.trim() ||
       typeof project.aspect !== 'string' || !Object.hasOwn(FORMATS, project.aspect) ||
       typeof project.accent !== 'string' || !/^#[a-f\d]{6}$/i.test(project.accent) ||
       (project.exampleArtwork !== undefined && typeof project.exampleArtwork !== 'boolean') ||

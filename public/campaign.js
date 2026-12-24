@@ -1,3 +1,4 @@
+import { directMotion, STYLES } from './direction.js'
 import { FORMATS, OBJECTIVES, planProject } from './project.js'
 
 export const DIRECTIONS = {
@@ -55,12 +56,23 @@ function benefitHeadline(sentence) {
   if (!outcome || outcome.length < 12 || outcome.length > 70) return ''
   return outcome.charAt(0).toUpperCase() + outcome.slice(1)
 }
+function campaignCopy(description, name) {
+  const sentence=productSentence(description)
+  const outcome=benefitHeadline(sentence)?.replace(/ in (?:a|one|the|your) (?:desktop |shared )?workspace$/i,'')
+  const headline=outcome || (sentence.length<=58 && sentence ? sentence.replace(/[.!?]$/,'') : name)
+  const rest=description.split(/(?<=[.!?])\s+|\n/).map(s=>s.trim()).find(s=>s && s!==sentence &&
+    !/^(?:launch|introducing|create|make|build|design|use|show|add|include|silent|no music|no narration|cta|audience|i need|i want)\b/i.test(s))
+  const repeated=sentence.toLowerCase().includes(headline.toLowerCase())
+  const body=repeated ? rest||'' : sentence
+  return {headline,body:shorten(body, Math.max(0,100-headline.length))}
+}
+
 export function posterFor(project) {
-  const sentence = productSentence(project.description || '')
+  const copy = campaignCopy(project.description || '',project.name)
   return project.poster || {
     layout: 'showcase', aspect: project.aspect === '16:9' ? '4:5' : project.aspect,
     label: project.objective === 'feature' ? 'WHAT’S NEW' : 'PRODUCT INTRODUCTION',
-    headline: benefitHeadline(sentence) || project.name, body: shorten(sentence,160), cta: project.cta,
+    ...copy, cta: project.cta,
     assetId: project.assets.find(asset => asset.kind === 'image')?.id ?? null,
   }
 }
@@ -76,24 +88,35 @@ export function planCampaign(input) {
   const brief = normalizeBrief(input)
   const project = planProject(brief)
   const sentence = productSentence(brief.description)
+  const motion = directMotion(brief.description+'\n'+brief.notes)
+  const animated = motion.style!=='classic'
+  const copy = campaignCopy(brief.description,project.name)
+  const requestedTransition = /\b(iris|sweep|shutter|cut|fade|rise) transitions?\b/i.exec(brief.notes)?.[1].toLowerCase()
   const assumptions = []
   if (!brief.name && !brief.url) assumptions.push('Confirm the product name. The brief did not identify one.')
   if (!brief.audience) assumptions.push('Audience is open. The draft uses broadly readable product language.')
   if (!sentence) assumptions.push('Add one verifiable product benefit to replace general introductory copy.')
   if (brief.url) assumptions.push('The website is saved as a product reference. Confirm claims and upload current imagery.')
-  project.scenes = project.scenes.map(scene => {
-    const body = scene.layout === 'benefits' || (scene.layout === 'product' && brief.objective === 'demo')
-      ? shorten(sentence, 130) : scene.body
-    const headline = scene.layout === 'benefits' ? benefitHeadline(sentence) || scene.headline : scene.headline
-    return { ...scene, body, headline }
+  project.scenes = project.scenes.map((scene,index) => {
+    const benefit = scene.layout==='benefits'
+    const headline = benefit ? copy.headline : scene.headline
+    let body = benefit ? copy.body : scene.body
+    if (scene.layout==='product' && brief.objective==='demo') body=shorten(sentence,100)
+    if (!animated) return {...scene,headline,body,transition:index && requestedTransition || scene.transition}
+    const transition=index && requestedTransition || ['cut','sweep','iris','shutter'][index]
+    const label=scene.layout==='action' ? '' : scene.layout==='product' ? 'PRODUCT VIEW' :
+      benefit ? '' : scene.label
+    const title=scene.layout==='product' && brief.objective==='launch' ?
+      (/\bworkspace\b/i.test(sentence)?'One workspace':'A closer look.') : headline
+    return {...scene,headline:title,body,label,transition}
   })
   return {
-    ...project, theme: brief.theme, accent: DIRECTIONS[brief.theme].accent, notes: brief.notes,
+    ...project, motion, theme: brief.theme, accent: DIRECTIONS[brief.theme].accent, notes: brief.notes,
     poster: posterFor(project),
     creative: {
       source: 'Studio planner',
-      concept: `${DIRECTIONS[brief.theme].label} ${brief.objective === 'demo' ? 'product walkthrough' : 'product campaign'}`,
-      approach: DIRECTIONS[brief.theme].approach, assumptions,
+      concept: `${animated ? STYLES[motion.style] : DIRECTIONS[brief.theme].label} ${brief.objective === 'demo' ? 'product walkthrough' : 'product campaign'}`,
+      approach: animated ? `${STYLES[motion.style]} with ${motion.pace} pacing and a ${motion.device} reveal. Use the Visuals controls to adjust the motion.` : DIRECTIONS[brief.theme].approach, assumptions,
       beats: project.scenes.map(scene => ({ id: scene.id, note: beatNotes[scene.layout] })),
     },
   }
@@ -130,6 +153,9 @@ export function reviseCreative({ scope, instruction, scene, poster }) {
   } else if (scope === 'poster' && /larger imag|product|screenshot|split/.test(text)) {
     patch = { layout: /split/.test(text) ? 'split' : 'showcase' }
     reason = 'Give the product visual a dedicated area.'
+  } else if (scope==='scene' && /\b(?:iris|sweep|shutter)\b/.test(text)) {
+    patch={transition:text.match(/\b(?:iris|sweep|shutter)\b/)[0]}
+    reason='Use the selected animated transition.'
   } else if (scope === 'scene' && (seconds || /slower|faster|longer|shorter|speed up/.test(text))) {
     const duration = seconds ? Number(seconds) : scene.duration + (/slower|longer/.test(text) ? 1 : -1)
     patch = { duration: Math.max(1, Math.min(30, duration)) }
@@ -148,11 +174,19 @@ export function updateBrief(project, fields) {
   const oldBrief = { ...project, seconds: 15 }
   const previous = planCampaign(oldBrief)
   const next = planCampaign({ ...oldBrief, ...fields })
+  const changed = previous.description!==next.description || previous.notes!==next.notes
+  if (changed) {
+    const settings=project.motion||previous.motion
+    project.motion={...settings}
+    for (const key of Object.keys(next.motion)) {
+      if (previous.motion[key]!==next.motion[key]) project.motion[key]=next.motion[key]
+    }
+  }
   for (const scene of project.scenes) {
     const original = previous.scenes.find(item => item.layout === scene.layout)
     const revised = next.scenes.find(item => item.layout === scene.layout)
     if (!original || !revised) continue
-    for (const key of ['headline', 'body', 'label']) {
+    for (const key of ['headline', 'body', 'label','transition']) {
       if (scene[key] === original[key]) scene[key] = revised[key]
     }
   }
@@ -164,6 +198,7 @@ export function updateBrief(project, fields) {
   if (project.creative?.source === 'Studio planner') {
     project.creative.assumptions = next.creative.assumptions
     project.creative.concept = next.creative.concept
+    project.creative.approach = next.creative.approach
   }
   if (project.displayName && project.name !== next.name) delete project.displayName
   for (const key of ['name','objective','description','audience','notes','url','cta']) project[key] = next[key]

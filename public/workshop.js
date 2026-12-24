@@ -19,8 +19,8 @@ export async function request(path,payload,signal) {
   return (await post(path,payload,signal)).json()
 }
 export function exportManifest(project,kind) {
-  const {version,name,aspect,accent,theme,exampleArtwork,assets,scenes,poster,audio}=project
-  return {version,name,aspect,accent,theme,exampleArtwork,assets,scenes,...(kind==='poster'?{poster}:{audio})}
+  const {version,name,aspect,accent,theme,motion,exampleArtwork,assets,scenes,poster,audio}=project
+  return {version,name,aspect,accent,theme,motion,exampleArtwork,assets,scenes,...(kind==='poster'?{poster}:{audio})}
 }
 export function setupWorkshop({getProject,current,selectScene,show,dialog,assetSources,options,formats,save,persist,refresh,loadProject,announce}) {
   const status=(key,message)=>dialog(key).querySelector('.message').textContent=message
@@ -73,10 +73,15 @@ export function setupWorkshop({getProject,current,selectScene,show,dialog,assetS
     } catch(err){status('direction',err.message);return} finally {button.disabled=false}
     next.displayName=p.name+' · '+DIRECTIONS[theme].label+' variant'
     next.references=p.references||[]
+    next.motion=p.motion||next.motion
     next.assets=p.assets
     next.audio=p.audio
-    next.poster.assetId=p.assets.find(a=>a.kind==='image')?.id||null
-    for(const scene of next.scenes)if(scene.layout==='product')scene.assetId=next.poster.assetId
+    next.poster.assetId=p.poster?.assetId||p.assets.find(a=>a.kind==='image')?.id||null
+    for(const scene of next.scenes) {
+      const match=p.scenes.find(s=>s.layout===scene.layout && s.assetId)
+      if(match) scene.assetId=match.assetId
+      else if(scene.layout==='product') scene.assetId=next.poster.assetId
+    }
     dialog('direction').close()
     loadProject(next)
     announce('Campaign variant created.')

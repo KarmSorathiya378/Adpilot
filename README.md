@@ -24,6 +24,20 @@ Open the [studio](http://127.0.0.1:3000/) or the [playable introduction](http://
 5. Scrub the timeline, review **Checks**, and export an MP4. Open **Poster** to revise and export a PNG.
 6. Review the specific export with a score, category, and reason. Low ratings can lead directly to a revision request.
 
+## Prompt-driven motion
+
+In a new campaign, describe the product in the brief and put the visual direction in **Creative notes**. The Studio planner recognizes these English cues locally. The same motion settings apply when the optional AI planner writes copy.
+
+| Example direction | Result |
+| --- | --- |
+| Fast, gamified 3D with four animated agents and a rotating laptop | Arcade 3D with an articulated cast, flight trails, a tunnel and a laptop reveal |
+| Slow 3D product reveal on a laptop | Studio 3D with rotating geometry and a hinged laptop |
+| Kinetic typography, motion graphics and sweep transitions | Animated type, radial graphics and a staggered wipe |
+
+Use **Visuals** to adjust motion style, pace, screen and the arcade cast size (one to six). Edit transitions per scene. Assign a real image to the product scene, and optionally another to the opening. The renderer projects the supplied images onto a screen. It does not invent application interactions. Full-bleed photos keep their original layout.
+
+Motion is procedural. The planner chooses among built-in models and animations. It cannot synthesize arbitrary 3D objects from a description. The preview and server share one time-based SVG renderer. Motion settings travel in the draft backup, and older drafts open with Classic motion. Open new animated backups in a version with motion support.
+
 ## Editor controls
 
 | Control | Purpose |

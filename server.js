@@ -14,7 +14,7 @@ import { capabilities, planAI, reviseAI, searchReferences } from './providers.js
 const token=process.env.ADPILOT_ACCESS_TOKEN
 if (process.env.NODE_ENV==='production' && (!token || token.length<24)) throw Error('Set a private ADPILOT_ACCESS_TOKEN of at least 24 characters.')
 const feedback=createFeedback()
-const scripts = 'project campaign references theme history backup demo composition timeline studio workshop welcome'.split(' ')
+const scripts = 'direction stage motion project campaign references theme history backup demo composition timeline studio workshop welcome'.split(' ')
 const publicFiles = new Map([
   ['/', ['index.html', 'text/html']], ['/welcome',['welcome.html','text/html']],
   ['/style.css',['style.css','text/css']], ['/brand.svg',['brand.svg','image/svg+xml']],

@@ -1,3 +1,4 @@
+import { matte, motionFrame } from './motion.js'
 import { DIRECTIONS, posterFor } from './campaign.js'
 import { FORMATS, IMAGE_DATA, outputDimensions } from './project.js'
 
@@ -63,6 +64,9 @@ export function composition(project, scene, time = 0, {
   const image = source(project.assets.find(item => item.id === scene.assetId))
   const logo = source(project.assets.find(item => item.kind === 'logo'))
   const age = Math.max(0,Math.min(scene.duration,time))
+  if (project.motion && project.motion.style!=='classic' && scene.layout!=='photo') {
+    return motionFrame(project,scene,age,{w,h,width,height,idPrefix,image,logo,props},{words,textBlock,imageTag,escape})
+  }
   const enter = Math.min(1,age/.45)
   const lift = scene.transition === 'rise' ? Math.round((1-enter)**3*34) : 0
   const labelSize = Math.min(29,705/Math.max(1,scene.label.length))
@@ -121,6 +125,7 @@ export function composition(project, scene, time = 0, {
   return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${width||w}" height="${height||h}" viewBox="0 0 ${w} ${h}" role="img" aria-label="${escape(scene.headline)}">
     ${background}<g transform="translate(0 ${lift})" opacity="${scene.transition==='rise'? .18+.82*enter : 1}">${copy}</g>
     ${scene.transition==='fade'?`<rect width="100%" height="100%" opacity="${1-enter}"/>`:''}
+    ${matte(scene.transition,w,h,enter,accent)}
   </svg>`
 }
 
@@ -129,6 +134,6 @@ export function posterComposition(project,{quality=1080,assetSources}={}) {
   const [width,height] = outputDimensions(poster.aspect,quality)
   const layout = {showcase:'product',typography:'statement',split:'orbit',photo:'photo'}[poster.layout]
   const body = [poster.body,poster.cta].filter(Boolean).join('\n')
-  return composition({...project,aspect:poster.aspect},{...poster,layout,body,duration:1,transition:'cut'},0,
+  return composition({...project,aspect:poster.aspect},{...poster,layout,body,duration:1,transition:'cut'},.8,
     {width,height,idPrefix:'poster',assetSources})
 }
